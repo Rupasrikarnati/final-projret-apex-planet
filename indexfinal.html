@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete Full Project – Portfolio, To-Do, Products</title>
+
+<style>
+/* ------------ GLOBAL STYLE ------------ */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f7f9fc;
+  color: #061426;
+}
+header {
+  background: white;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+nav a {
+  margin-left: 15px;
+  text-decoration: none;
+  color: #333;
+}
+section {
+  padding: 40px 20px;
+}
+h1, h2, h3 { margin-top: 0; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 8px 14px;
+  background: #0ea5a4;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+/* ------------ TO-DO APP ------------ */
+#todo-app {
+  max-width: 400px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+#taskForm {
+  display: flex;
+  gap: 8px;
+}
+#taskForm input {
+  flex: 1;
+  padding: 8px;
+}
+.task-list li {
+  background: #eef4fb;
+  padding: 8px;
+  margin: 6px 0;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+.completed {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+/* ------------ PRODUCT PAGE ------------ */
+#product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+  gap: 15px;
+}
+.card {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+}
+
+/* Contact Form */
+input, textarea {
+  padding: 10px;
+  width: 100%;
+  margin-top: 5px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <h2>My Project</h2>
+  <nav>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#todo">To-Do</a>
+    <a href="#products">Products</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<!-- -------------------- PORTFOLIO SECTION -------------------- -->
+<section id="portfolio">
+  <h1>Hi, I'm Rupasri 👩‍💻</h1>
+  <p>Welcome to my complete project built with HTML, CSS, and JavaScript.</p>
+
+  <h2>My Skills</h2>
+  <ul>
+    <li>HTML & CSS</li>
+    <li>JavaScript</li>
+    <li>Responsive Design</li>
+    <li>Local Storage Apps</li>
+  </ul>
+
+  <h2>My Projects</h2>
+  <a href="#todo" class="btn">To-Do App</a>
+  <a href="#products" class="btn">Product Listing</a>
+</section>
+
+<hr>
+
+<!-- -------------------- TO-DO LIST APP -------------------- -->
+<section id="todo">
+<h1>To-Do App (LocalStorage)</h1>
+
+<div id="todo-app">
+  <form id="taskForm">
+    <input id="taskInput" placeholder="Add a task..." required>
+    <button class="btn" type="submit">Add</button>
+  </form>
+
+  <ul id="taskList" class="task-list"></ul>
+
+  <button id="clearCompleted" class="btn" style="margin-top: 10px;">Clear Completed</button>
+  <button id="clearAll" class="btn" style="background:#e63946;margin-top:10px;">Clear All</button>
+</div>
+
+</section>
+
+<hr>
+
+<!-- -------------------- PRODUCT PAGE -------------------- -->
+<section id="products">
+  <h1>Product Listing Page</h1>
+
+  <label>Filter Category:</label>
+  <select id="filterCategory">
+    <option value="all">All</option>
+  </select>
+
+  <label>Sort:</label>
+  <select id="sortBy">
+    <option value="default">Default</option>
+    <option value="price-asc">Price Low → High</option>
+    <option value="price-desc">Price High → Low</option>
+    <option value="rating-desc">Rating High → Low</option>
+  </select>
+
+  <label>Max Price:</label>
+  <input type="number" id="maxPrice" placeholder="Enter max price">
+
+  <div id="product-grid"></div>
+</section>
+
+<hr>
+
+<!-- -------------------- CONTACT FORM -------------------- -->
+<section id="contact">
+<h1>Contact Me</h1>
+
+<form onsubmit="return submitContact(event)">
+  <label>Name</label>
+  <input required>
+
+  <label>Email</label>
+  <input required type="email">
+
+  <label>Message</label>
+  <textarea rows="5" required></textarea>
+
+  <br><br>
+  <button class="btn">Submit</button>
+</form>
+</section>
+
+<script>
+/* ---------------------- CONTACT FORM ---------------------- */
+function submitContact(e) {
+  e.preventDefault();
+  alert("Form submitted successfully!");
+}
+
+/* ---------------------- TO-DO APP LOGIC ---------------------- */
+let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+const list = document.getElementById("taskList");
+
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+  list.innerHTML = "";
+  tasks.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.className = t.done ? "completed" : "";
+    li.innerHTML = `
+      <label><input type="checkbox" data-i="${i}" ${t.done ? "checked" : ""}> ${t.text}</label>
+      <button data-del="${i}">❌</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+document.getElementById("taskForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const val = document.getElementById("taskInput").value.trim();
+  if (!val) return;
+  tasks.push({ text: val, done: false });
+  saveTasks();
+  renderTasks();
+  e.target.reset();
+});
+
+list.addEventListener("change", e => {
+  const i = e.target.dataset.i;
+  if (i !== undefined) {
+    tasks[i].done = e.target.checked;
+    saveTasks();
+    renderTasks();
+  }
+});
+
+list.addEventListener("click", e => {
+  const del = e.target.dataset.del;
+  if (del !== undefined) {
+    tasks.splice(del, 1);
+    saveTasks();
+    renderTasks();
+  }
+});
+
+document.getElementById("clearCompleted").onclick = () => {
+  tasks = tasks.filter(t => !t.done);
+  saveTasks();
+  renderTasks();
+};
+
+document.getElementById("clearAll").onclick = () => {
+  if (confirm("Delete all tasks?")) {
+    tasks = [];
+    saveTasks();
+    renderTasks();
+  }
+};
+
+renderTasks();
+
+/* ---------------------- PRODUCT PAGE ---------------------- */
+const products = [
+  { name: "Earbuds", category: "audio", price: 29, rating: 4.3 },
+  { name: "Keyboard", category: "accessories", price: 99, rating: 4.7 },
+  { name: "Mouse", category: "accessories", price: 49, rating: 4.5 },
+  { name: "Speaker", category: "audio", price: 59, rating: 4.1 },
+  { name: "Smart Lamp", category: "home", price: 25, rating: 4.0 }
+];
+
+const grid = document.getElementById("product-grid");
+const categorySelect = document.getElementById("filterCategory");
+const sortSelect = document.getElementById("sortBy");
+const maxPrice = document.getElementById("maxPrice");
+
+function populateCategories() {
+  const cats = [...new Set(products.map(p => p.category))];
+  cats.forEach(c => categorySelect.innerHTML += `<option>${c}</option>`);
+}
+populateCategories();
+
+function renderProducts(list) {
+  grid.innerHTML = "";
+  list.forEach(p => {
+    grid.innerHTML += `
+      <div class="card">
+        <h3>${p.name}</h3>
+        <p><b>Price:</b> $${p.price}</p>
+        <p><b>Rating:</b> ${p.rating}</p>
+        <p><b>Category:</b> ${p.category}</p>
+      </div>
+    `;
+  });
+}
+renderProducts(products);
+
+function applyFilters() {
+  let filtered = [...products];
+
+  let cat = categorySelect.value;
+  if (cat !== "all") filtered = filtered.filter(p => p.category === cat);
+
+  let max = Number(maxPrice.value);
+  if (max) filtered = filtered.filter(p => p.price <= max);
+
+  let s = sortSelect.value;
+  if (s === "price-asc") filtered.sort((a,b)=>a.price-b.price);
+  if (s === "price-desc") filtered.sort((a,b)=>b.price-a.price);
+  if (s === "rating-desc") filtered.sort((a,b)=>b.rating-a.rating);
+
+  renderProducts(filtered);
+}
+
+categorySelect.onchange = applyFilters;
+sortSelect.onchange = applyFilters;
+maxPrice.oninput = applyFilters;
+
+</script>
+
+</body>
+</html>
